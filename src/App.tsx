@@ -39,7 +39,7 @@ function App(){
  useEffect(()=>{localStorage.setItem('goal',String(goal));},[goal]);
  useEffect(()=>{localStorage.setItem('profileName',profileName);},[profileName]);
  useEffect(()=>{if(!supabase||!user)return;let cancelled=false;(async()=>{const {data,error}=await supabase.from('profiles').select('display_name').eq('id',user.id).maybeSingle();if(!cancelled&&!error&&data?.display_name){setProfileName(data.display_name);localStorage.setItem('profileName',data.display_name);}})();return()=>{cancelled=true}},[user?.id]);
- useEffect(()=>{if(!supabase||!user)return;const t=setTimeout(()=>{supabase.from('profiles').upsert({id:user.id,display_name:profileName.trim()||null},{onConflict:'id'}).then(({error})=>{if(error)setToast('Не удалось сохранить имя: '+error.message)})},450);return()=>clearTimeout(t)},[profileName,user?.id]);
+ useEffect(()=>{if(!supabase||!user)return;const client=supabase;const currentUserId=user.id;const t=setTimeout(()=>{client.from('profiles').upsert({id:currentUserId,display_name:profileName.trim()||null},{onConflict:'id'}).then(({error})=>{if(error)setToast('Не удалось сохранить имя: '+error.message)})},450);return()=>clearTimeout(t)},[profileName,user?.id]);
  useEffect(()=>{localStorage.setItem('theme',theme);},[theme]);
  useEffect(()=>{const m=matchMedia('(prefers-color-scheme: dark)');const f=()=>setSystemDark(m.matches);m.addEventListener('change',f);return()=>m.removeEventListener('change',f)},[]);
  useEffect(()=>{const t=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(t)},[]);
