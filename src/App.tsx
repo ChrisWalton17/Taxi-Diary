@@ -26,7 +26,7 @@ function App(){
  const [expenseKind,setExpenseKind]=useState('Топливо');
  const [expenseAmount,setExpenseAmount]=useState('');
  const [summary,setSummary]=useState<Record<string,string>>({});
- const [user,setUser]=useState<any>(null);
+ const [user,setUser]=useState<any>(null); const [profileLoaded,setProfileLoaded]=useState(false);
  const [email,setEmail]=useState(''); const [password,setPassword]=useState(''); const [authMode,setAuthMode]=useState<'login'|'signup'>('login'); const [authError,setAuthError]=useState('');
  const [now,setNow]=useState(Date.now());
  const [toast,setToast]=useState('');
@@ -40,8 +40,8 @@ function App(){
  useEffect(()=>{localStorage.setItem('shifts',JSON.stringify(shifts));},[shifts]);
  useEffect(()=>{localStorage.setItem('goal',String(goal));localStorage.setItem('weeklyGoal',String(weeklyGoal));localStorage.setItem('monthlyGoal',String(monthlyGoal));},[goal,weeklyGoal,monthlyGoal]);
  useEffect(()=>{localStorage.setItem('profileName',profileName);},[profileName]);
- useEffect(()=>{if(!supabase||!user)return;let cancelled=false;(async()=>{const {data,error}=await supabase.from('profiles').select('display_name,daily_goal,weekly_goal,monthly_goal').eq('id',user.id).maybeSingle();if(!cancelled&&!error&&data){if(data.display_name){setProfileName(data.display_name);localStorage.setItem('profileName',data.display_name);}if(data.daily_goal!=null)setGoal(Number(data.daily_goal));if(data.weekly_goal!=null)setWeeklyGoal(Number(data.weekly_goal));if(data.monthly_goal!=null)setMonthlyGoal(Number(data.monthly_goal));}})();return()=>{cancelled=true}},[user?.id]);
- useEffect(()=>{if(!supabase||!user)return;const client=supabase;const currentUserId=user.id;const t=setTimeout(()=>{client.from('profiles').upsert({id:currentUserId,display_name:profileName.trim()||null,daily_goal:goal,weekly_goal:weeklyGoal,monthly_goal:monthlyGoal},{onConflict:'id'}).then(({error})=>{if(error)setToast('Не удалось сохранить имя: '+error.message)})},450);return()=>clearTimeout(t)},[profileName,goal,weeklyGoal,monthlyGoal,user?.id]);
+ useEffect(()=>{if(!supabase||!user){setProfileLoaded(false);return}let cancelled=false;setProfileLoaded(false);(async()=>{const {data,error}=await supabase.from('profiles').select('display_name,daily_goal,weekly_goal,monthly_goal').eq('id',user.id).maybeSingle();if(cancelled)return;if(!error&&data){if(data.display_name){setProfileName(data.display_name);localStorage.setItem('profileName',data.display_name);}if(data.daily_goal!=null)setGoal(Number(data.daily_goal));if(data.weekly_goal!=null)setWeeklyGoal(Number(data.weekly_goal));if(data.monthly_goal!=null)setMonthlyGoal(Number(data.monthly_goal));}setProfileLoaded(true)})();return()=>{cancelled=true}},[user?.id]);
+ useEffect(()=>{if(!supabase||!user||!profileLoaded)return;const client=supabase;const currentUserId=user.id;const t=setTimeout(()=>{client.from('profiles').upsert({id:currentUserId,display_name:profileName.trim()||null,daily_goal:goal,weekly_goal:weeklyGoal,monthly_goal:monthlyGoal},{onConflict:'id'}).then(({error})=>{if(error)setToast('Не удалось сохранить имя: '+error.message)})},450);return()=>clearTimeout(t)},[profileName,goal,weeklyGoal,monthlyGoal,user?.id,profileLoaded]);
  useEffect(()=>{localStorage.setItem('theme',theme);},[theme]);
  useEffect(()=>{const t=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(t)},[]);
  useEffect(()=>{if(supabase){supabase.auth.getSession().then(({data})=>setUser(data.session?.user||null));const {data}=supabase.auth.onAuthStateChange((_e,s)=>setUser(s?.user||null));return()=>data.subscription.unsubscribe()}},[]);
