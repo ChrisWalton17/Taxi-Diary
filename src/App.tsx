@@ -29,6 +29,8 @@ function App(){
  const [period,setPeriod]=useState<'day'|'week'|'month'|'year'>('day');
  const [profileName,setProfileName]=useState(()=>localStorage.getItem('profileName')||'');
  const [versionOpen,setVersionOpen]=useState(false);
+ const [selectedShift,setSelectedShift]=useState<Shift|null>(null);
+ const [editDraft,setEditDraft]=useState<Shift|null>(null);
  const active=shifts.find(s=>s.status==='active'||s.status==='paused');
  useEffect(()=>{localStorage.setItem('shifts',JSON.stringify(shifts));},[shifts]);
  useEffect(()=>{localStorage.setItem('goal',String(goal));},[goal]);
