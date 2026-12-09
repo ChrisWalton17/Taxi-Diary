@@ -63,7 +63,7 @@ function App(){
  const signOut=async()=>{await supabase?.auth.signOut();setUser(null)};
  const nav=[{name:'Сейчас',icon:House},{name:'История',icon:Clock3},{name:'Аналитика',icon:ChartNoAxesCombined},{name:'Профиль',icon:Settings}];
  const fields=[['orders','Количество заказов','шт.'],['card','Оплата картой','₽'],['cash','Наличные','₽'],['bonus','Бонусы Яндекс','₽'],['tips','Чаевые','₽'],['yandexFee','Комиссия Яндекс','₽'],['parkFee','Комиссия парка','₽'],['tax','Налог самозанятого','₽']];
- return <div className={dark?'app dark':'app'}><div className="ambient a1"/><div className="ambient a2"/><header className="topbar"><div className="brand"><div className="brand-icon"><CarFront size={21}/></div><div><b>Дневник таксиста</b><span>Твой рабочий день под контролем</span></div></div><button className="icon-btn glass" onClick={()=>setTab('Профиль')}><MoreHorizontal size={21}/></button></header>
+ return <div className={dark?'app dark':'app'}><div className="ambient a1"/><div className="ambient a2"/><header className="topbar"><div className="brand"><div className="brand-icon"><CarFront size={21}/></div><div><b>Дневник таксиста</b><span>Твой рабочий день под контролем</span></div></div></header>
  {!user&&hasSupabase&&<div className="auth-strip glass"><span>Войдите, чтобы синхронизировать данные</span><button className="small-btn" onClick={()=>setModal('auth')}>Войти</button></div>}
  {!hasSupabase&&<div className="demo-strip"><Sparkles size={15}/> Демо-режим · подключите Supabase, чтобы включить аккаунты и облачную синхронизацию</div>}
  <main>
