@@ -39,9 +39,21 @@ create table if not exists public.expenses (
 alter table public.profiles enable row level security;
 alter table public.shifts enable row level security;
 alter table public.expenses enable row level security;
+drop policy if exists "profiles own rows" on public.profiles;
+drop policy if exists "shifts own rows" on public.shifts;
+drop policy if exists "expenses own rows" on public.expenses;
 create policy "profiles own rows" on public.profiles for all using (auth.uid() = id) with check (auth.uid() = id);
 create policy "shifts own rows" on public.shifts for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "expenses own rows" on public.expenses for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- Allow the Supabase client roles to access these tables; RLS still limits each user to their own rows.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.profiles, public.shifts, public.expenses to authenticated;
+
+-- Create profile rows for users who registered before the trigger was installed.
+insert into public.profiles (id)
+select id from auth.users
+on conflict (id) do nothing;
 create or replace function public.handle_new_user() returns trigger language plpgsql security definer set search_path = '' as $$
 begin insert into public.profiles(id) values (new.id); return new; end; $$;
 drop trigger if exists on_auth_user_created on auth.users;
