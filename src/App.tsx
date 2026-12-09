@@ -52,6 +52,7 @@ function App(){
  useEffect(()=>{if(toast){const t=setTimeout(()=>setToast(''),2600);return()=>clearTimeout(t)}},[toast]);
  const dark=theme==='dark'||theme==='winter'; const winter=theme==='winter';
  const dayShifts=shifts.filter(s=>s.startedAt.slice(0,10)===today());
+ const net=(s:Shift)=>((s.card||0)+(s.cash||0)+(s.bonus||0)+(s.tips||0)-(s.yandexFee||0)-(s.parkFee||0)-(s.tax||0)-s.expenses.reduce((a,e)=>a+e.amount,0));
  const weekNet=shifts.filter(s=>{const d=new Date(s.startedAt),n=new Date(),monday=new Date();monday.setHours(0,0,0,0);monday.setDate(monday.getDate()-((monday.getDay()+6)%7));return d>=monday}).reduce((v,s)=>v+net(s),0);
  const monthNet=shifts.filter(s=>{const d=new Date(s.startedAt),n=new Date();return d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()}).reduce((v,s)=>v+net(s),0);
  const startPeriod=()=>{const d=new Date();d.setHours(0,0,0,0);if(period==='week')d.setDate(d.getDate()-((d.getDay()+6)%7));if(period==='month')d.setDate(1);if(period==='year')d.setMonth(0,1);return d;};
@@ -66,7 +67,6 @@ function App(){
  const addExpense=()=>{if(!active||!expenseAmount||Number(expenseAmount)<=0)return;update(active.id,s=>({...s,expenses:[...s.expenses,{id:crypto.randomUUID(),kind:expenseKind,amount:Number(expenseAmount)}]}));setExpenseAmount('');setModal('');setToast('Расход добавлен')};
  const finish=()=>{if(!active||!odo||Number(odo)<active.startOdo)return;const v=(k:string)=>Number(summary[k]||0);update(active.id,s=>({...s,status:'done',endedAt:new Date().toISOString(),endOdo:Number(odo),orders:v('orders'),card:v('card'),cash:v('cash'),bonus:v('bonus'),tips:v('tips'),yandexFee:v('yandexFee'),parkFee:v('parkFee'),tax:v('tax')}));setModal('');setTab('История');setSummary({});setOdo('')};
  const deleteShift=async(id:string)=>{if(!window.confirm('Удалить эту смену?'))return;setShifts(xs=>xs.filter(s=>s.id!==id));if(supabase&&user){const {error}=await supabase.from('shifts').delete().eq('id',id).eq('user_id',user.id);if(error)setToast('Ошибка удаления: '+error.message);}setSelectedShift(null);setToast('Смена удалена');};
- const net=(s:Shift)=>((s.card||0)+(s.cash||0)+(s.bonus||0)+(s.tips||0)-(s.yandexFee||0)-(s.parkFee||0)-(s.tax||0)-s.expenses.reduce((a,e)=>a+e.amount,0));
  const auth=async()=>{if(!supabase)return;setAuthError('');const {data,error}=authMode==='signup'?await supabase.auth.signUp({email:email.trim(),password,options:{emailRedirectTo:window.location.origin}}):await supabase.auth.signInWithPassword({email:email.trim(),password});if(error){setAuthError(error.message);return;}setUser(data.session?.user||null);if(authMode==='signup'&&!data.session){setToast('Аккаунт создан. Подтвердите почту по ссылке из письма, затем войдите.');setModal('');return;}setToast(authMode==='signup'?'Аккаунт создан, вы вошли':'Вы вошли в аккаунт');setModal('');};
  const signOut=async()=>{await supabase?.auth.signOut();setUser(null)};
  const nav=[{name:'Главное',icon:House},{name:'История',icon:Clock3},{name:'Аналитика',icon:ChartNoAxesCombined},{name:'Профиль',icon:Settings}];
