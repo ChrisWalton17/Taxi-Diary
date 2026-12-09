@@ -1,0 +1,48 @@
+-- Taxi Diary: run this script in Supabase SQL Editor.
+create extension if not exists pgcrypto;
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  display_name text,
+  daily_goal numeric(12,2) not null default 8000,
+  weekly_goal numeric(12,2),
+  monthly_goal numeric(12,2),
+  created_at timestamptz not null default now()
+);
+create table if not exists public.shifts (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  started_at timestamptz not null default now(),
+  ended_at timestamptz,
+  start_odometer numeric(12,1) not null,
+  end_odometer numeric(12,1),
+  paused_ms bigint not null default 0,
+  orders integer not null default 0,
+  card numeric(12,2) not null default 0,
+  cash numeric(12,2) not null default 0,
+  yandex_bonus numeric(12,2) not null default 0,
+  tips numeric(12,2) not null default 0,
+  yandex_fee numeric(12,2) not null default 0,
+  park_fee numeric(12,2) not null default 0,
+  self_employed_tax numeric(12,2) not null default 0,
+  status text not null default 'active' check (status in ('active','paused','done')),
+  created_at timestamptz not null default now()
+);
+create table if not exists public.expenses (
+  id uuid primary key default gen_random_uuid(),
+  shift_id uuid not null references public.shifts(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  category text not null check (category in ('Топливо','Питание','Мойка','Штраф')),
+  amount numeric(12,2) not null check (amount > 0),
+  note text,
+  created_at timestamptz not null default now()
+);
+alter table public.profiles enable row level security;
+alter table public.shifts enable row level security;
+alter table public.expenses enable row level security;
+create policy "profiles own rows" on public.profiles for all using (auth.uid() = id) with check (auth.uid() = id);
+create policy "shifts own rows" on public.shifts for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "expenses own rows" on public.expenses for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create or replace function public.handle_new_user() returns trigger language plpgsql security definer set search_path = '' as $$
+begin insert into public.profiles(id) values (new.id); return new; end; $$;
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users for each row execute procedure public.handle_new_user();
