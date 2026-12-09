@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase, hasSupabase } from './supabase';
-import { Activity, CarFront, ChartNoAxesCombined, CircleHelp, Clock3, Coffee, Fuel, Gauge, House, LogOut, Moon, MoreHorizontal, Pause, Play, Plus, Settings, ShieldCheck, Sparkles, Sun, Wallet, WashingMachine, X, Check, ChevronRight } from 'lucide-react';
+import { Activity, CarFront, ChartNoAxesCombined, Clock3, Coffee, Fuel, Gauge, House, Pause, Play, Plus, Settings, ShieldCheck, Sparkles, Sun, Wallet, WashingMachine, X, Check, ChevronRight, Pencil, Trash2, Trophy, CalendarDays, Info } from 'lucide-react';
 
 type Expense={id:string;kind:string;amount:number;note?:string};
 type Shift={id:string;startedAt:string;endedAt?:string;startOdo:number;endOdo?:number;pausedAt?:string;pausedMs:number;status:'active'|'paused'|'done';orders?:number;card?:number;cash?:number;bonus?:number;tips?:number;yandexFee?:number;parkFee?:number;tax?:number;expenses:Expense[];};
@@ -26,9 +26,13 @@ function App(){
  const [email,setEmail]=useState(''); const [password,setPassword]=useState(''); const [authMode,setAuthMode]=useState<'login'|'signup'>('login'); const [authError,setAuthError]=useState('');
  const [now,setNow]=useState(Date.now());
  const [toast,setToast]=useState('');
+ const [period,setPeriod]=useState<'day'|'week'|'month'|'year'>('day');
+ const [profileName,setProfileName]=useState(()=>localStorage.getItem('profileName')||'');
+ const [versionOpen,setVersionOpen]=useState(false);
  const active=shifts.find(s=>s.status==='active'||s.status==='paused');
  useEffect(()=>{localStorage.setItem('shifts',JSON.stringify(shifts));},[shifts]);
  useEffect(()=>{localStorage.setItem('goal',String(goal));},[goal]);
+ useEffect(()=>{localStorage.setItem('profileName',profileName);},[profileName]);
  useEffect(()=>{localStorage.setItem('theme',theme);},[theme]);
  useEffect(()=>{const m=matchMedia('(prefers-color-scheme: dark)');const f=()=>setSystemDark(m.matches);m.addEventListener('change',f);return()=>m.removeEventListener('change',f)},[]);
  useEffect(()=>{const t=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(t)},[]);
@@ -40,6 +44,9 @@ function App(){
  useEffect(()=>{if(toast){const t=setTimeout(()=>setToast(''),2600);return()=>clearTimeout(t)}},[toast]);
  const dark=theme==='dark'||(theme==='system'&&systemDark);
  const dayShifts=shifts.filter(s=>s.startedAt.slice(0,10)===today());
+ const startPeriod=()=>{const d=new Date();d.setHours(0,0,0,0);if(period==='week')d.setDate(d.getDate()-((d.getDay()+6)%7));if(period==='month')d.setDate(1);if(period==='year')d.setMonth(0,1);return d;};
+ const periodShifts=shifts.filter(s=>new Date(s.startedAt)>=startPeriod());
+ const periodLabel=period==='day'?'За день':period==='week'?'За неделю':period==='month'?'За месяц':'За год';
  const totals=useMemo(()=>periodShifts.reduce((a,s)=>{const gross=(s.card||0)+(s.cash||0)+(s.bonus||0)+(s.tips||0);const expenses=s.expenses.reduce((x,e)=>x+e.amount,0);const deductions=(s.yandexFee||0)+(s.parkFee||0)+(s.tax||0);return {gross:a.gross+gross,expenses:a.expenses+expenses,deductions:a.deductions+deductions,net:a.net+gross-expenses-deductions}}, {gross:0,expenses:0,deductions:0,net:0}),[periodShifts]);
  const elapsed=(s:Shift)=>{const end=s.status==='paused'?new Date(s.pausedAt!).getTime():now;return Math.max(0,end-new Date(s.startedAt).getTime()-s.pausedMs)};
  const fmt=(ms:number)=>{const sec=Math.floor(ms/1000);return [Math.floor(sec/3600),Math.floor(sec%3600/60),sec%60].map(n=>String(n).padStart(2,'0')).join(':')};
