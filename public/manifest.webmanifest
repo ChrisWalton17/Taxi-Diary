@@ -1,1 +1,18 @@
-{"name":"Дневник таксиста","short_name":"Такси Дневник","description":"Учёт смен, доходов и расходов водителя","start_url":"/","display":"standalone","background_color":"#f3f5fa","theme_color":"#f3f5fa","lang":"ru","icons":[]}
+{
+  "name": "Дневник таксиста",
+  "short_name": "Такси Дневник",
+  "description": "Учёт смен, доходов и расходов водителя",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b2f72",
+  "theme_color": "#1765c7",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
