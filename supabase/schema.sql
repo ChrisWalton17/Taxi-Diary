@@ -58,3 +58,7 @@ create or replace function public.handle_new_user() returns trigger language plp
 begin insert into public.profiles(id) values (new.id); return new; end; $$;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users for each row execute procedure public.handle_new_user();
+-- Taxi Diary 1.1 beta migration: run once in Supabase SQL Editor.
+alter table public.shifts add column if not exists weather text check (weather is null or weather in ('Сухое','Снег','Дождь','Ливень','Гололёд','Туман'));
+alter table public.shifts add column if not exists rating smallint check (rating is null or rating between 1 and 5);
+alter table public.profiles add column if not exists display_name text;
