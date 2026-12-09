@@ -40,3 +40,5 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .extra-metrics{margin-top:10px}.extra-metrics .stat-card{padding:14px}
 
 .winter-nav-icon{font-size:19px;line-height:20px;height:20px;display:grid;place-items:center;filter:drop-shadow(0 2px 5px #55c98b40)}
+
+.auth-screen{width:min(440px,calc(100% - 32px));margin:clamp(50px,12vh,130px) auto 30px;padding:26px;border:1px solid var(--border);border-radius:26px;display:flex;flex-direction:column;gap:13px;position:relative;z-index:1}.auth-screen h1{font-size:27px;margin:6px 0 0}.auth-screen>p{color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 8px}.auth-screen label{font-size:12px;font-weight:700;color:var(--muted);margin:4px 0 -7px}.auth-screen input{width:100%;box-sizing:border-box}.auth-screen .brand-icon{width:52px;height:52px;display:grid;place-items:center;border-radius:17px}
