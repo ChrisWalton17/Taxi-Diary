@@ -8,6 +8,9 @@ const money=(n:number)=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0})
 const today=()=>new Date().toISOString().slice(0,10);
 const initial:Shift[]=[];
 const expenseKinds=[{name:'Топливо',icon:Fuel},{name:'Питание',icon:Coffee},{name:'Мойка',icon:WashingMachine},{name:'Штраф',icon:ShieldCheck}];
+const toDbShift=(s:Shift,userId:string)=>({id:s.id,user_id:userId,started_at:s.startedAt,ended_at:s.endedAt??null,start_odometer:s.startOdo,end_odometer:s.endOdo??null,paused_ms:s.pausedMs,orders:s.orders||0,card:s.card||0,cash:s.cash||0,yandex_bonus:s.bonus||0,tips:s.tips||0,yandex_fee:s.yandexFee||0,park_fee:s.parkFee||0,self_employed_tax:s.tax||0,status:s.status});
+const fromDbShift=(r:any):Shift=>({id:r.id,startedAt:r.started_at,endedAt:r.ended_at||undefined,startOdo:Number(r.start_odometer),endOdo:r.end_odometer==null?undefined:Number(r.end_odometer),pausedMs:Number(r.paused_ms||0),status:r.status,orders:r.orders,card:Number(r.card||0),cash:Number(r.cash||0),bonus:Number(r.yandex_bonus||0),tips:Number(r.tips||0),yandexFee:Number(r.yandex_fee||0),parkFee:Number(r.park_fee||0),tax:Number(r.self_employed_tax||0),expenses:(r.expenses||[]).map((e:any)=>({id:e.id,kind:e.category,amount:Number(e.amount),note:e.note||undefined}))});
+
 function App(){
  const [theme,setTheme]=useState<'system'|'light'|'dark'>(()=>(localStorage.getItem('theme') as any)||'system');
  const [systemDark,setSystemDark]=useState(matchMedia('(prefers-color-scheme: dark)').matches);
@@ -30,6 +33,10 @@ function App(){
  useEffect(()=>{const m=matchMedia('(prefers-color-scheme: dark)');const f=()=>setSystemDark(m.matches);m.addEventListener('change',f);return()=>m.removeEventListener('change',f)},[]);
  useEffect(()=>{const t=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(t)},[]);
  useEffect(()=>{if(supabase){supabase.auth.getSession().then(({data})=>setUser(data.session?.user||null));const {data}=supabase.auth.onAuthStateChange((_e,s)=>setUser(s?.user||null));return()=>data.subscription.unsubscribe()}},[]);
+ const [cloudReady,setCloudReady]=useState(false);
+ useEffect(()=>{let cancelled=false;setCloudReady(false);if(!supabase||!user){return()=>{cancelled=true}};(async()=>{const {data,error}=await supabase.from('shifts').select('*, expenses(*)').eq('user_id',user.id).order('started_at',{ascending:false});if(cancelled)return;if(error){setToast('Ошибка загрузки облачных смен: '+error.message);return;}const cloud=(data||[]).map(fromDbShift);setShifts(local=>{const byId=new Map(cloud.map(s=>[s.id,s]));for(const s of local)if(!byId.has(s.id))byId.set(s.id,s);return Array.from(byId.values()).sort((a,b)=>b.startedAt.localeCompare(a.startedAt));});setCloudReady(true);})();return()=>{cancelled=true}},[user?.id]);
+ useEffect(()=>{if(!supabase||!user||!cloudReady)return;let cancelled=false;(async()=>{for(const s of shifts){const {error}=await supabase.from('shifts').upsert(toDbShift(s,user.id));if(error){if(!cancelled)setToast('Не удалось сохранить смену: '+error.message);return;}if(s.expenses.length){const rows=s.expenses.map(e=>({id:e.id,shift_id:s.id,user_id:user.id,category:e.kind,amount:e.amount,note:e.note||null}));const {error:expenseError}=await supabase.from('expenses').upsert(rows);if(expenseError){if(!cancelled)setToast('Не удалось сохранить расход: '+expenseError.message);return;}}}})();return()=>{cancelled=true}},[shifts,user?.id,cloudReady]);
+
  useEffect(()=>{if(toast){const t=setTimeout(()=>setToast(''),2600);return()=>clearTimeout(t)}},[toast]);
  const dark=theme==='dark'||(theme==='system'&&systemDark);
  const dayShifts=shifts.filter(s=>s.startedAt.slice(0,10)===today());
