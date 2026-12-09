@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#0b2f72"/><stop offset=".55" stop-color="#1765c7"/><stop offset="1" stop-color="#8ec9ff"/></linearGradient><linearGradient id="car" x2="0" y2="1"><stop stop-color="#f8fcff"/><stop offset=".55" stop-color="#c9e6ff"/><stop offset="1" stop-color="#6599cf"/></linearGradient><linearGradient id="glass" x2="0" y2="1"><stop stop-color="#163d70"/><stop offset="1" stop-color="#071b3a"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<circle cx="405" cy="105" r="52" fill="#d9efff" opacity=".18"/><path d="M0 355 95 255l65 70 70-105 105 130 65-80 112 90v152H0Z" fill="#d8efff" opacity=".35"/>
+<g fill="#eaf7ff" opacity=".9"><circle cx="75" cy="86" r="5"/><circle cx="145" cy="150" r="4"/><circle cx="355" cy="64" r="5"/><circle cx="445" cy="215" r="4"/><circle cx="285" cy="118" r="3"/><circle cx="65" cy="235" r="3"/><circle cx="390" cy="300" r="4"/></g>
+<path d="M70 365c10-38 34-65 68-78l51-70c12-17 30-27 51-27h90c23 0 44 12 57 31l35 55c24 8 41 25 48 50l10 53-18 37H83l-13-51Z" fill="url(#car)" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
+<path d="m205 217-45 67h240l-39-60c-8-12-20-19-35-19h-91c-12 0-23 4-30 12Z" fill="url(#glass)" stroke="#eaf7ff" stroke-width="6"/>
+<path d="M286 207h47v-22c0-9-7-16-16-16h-15c-9 0-16 7-16 16Z" fill="#f8fbff" stroke="#fff" stroke-width="5"/><rect x="293" y="171" width="34" height="8" rx="4" fill="#ffcf4d"/>
+<path d="M93 327h327" stroke="#f4fbff" stroke-width="5" opacity=".8"/><path d="M115 342h280" stroke="#1b5b9e" stroke-width="18" stroke-dasharray="17 9" opacity=".9"/>
+<path d="M80 353h56l-6 28H82Z" fill="#fff5c8"/><path d="M390 353h39l9 28h-47Z" fill="#fff5c8"/>
+<circle cx="160" cy="397" r="39" fill="#102b4e" stroke="#d7efff" stroke-width="9"/><circle cx="160" cy="397" r="17" fill="#9fc8eb"/><circle cx="371" cy="397" r="39" fill="#102b4e" stroke="#d7efff" stroke-width="9"/><circle cx="371" cy="397" r="17" fill="#9fc8eb"/>
+<path d="M0 450c130-35 260-24 512 0v62H0Z" fill="#eaf7ff" opacity=".8"/><path d="M0 473c125-24 275-16 512 0" fill="none" stroke="#fff" stroke-width="7" opacity=".8"/>
+</svg>
