@@ -10,13 +10,13 @@ export function adminDb() {
 
 export const hashCode = (code: string) => createHash('sha256').update(code.trim().toUpperCase()).digest('hex');
 
-export async function sendVkMessage(userId: string | number, message: string, keyboard?: unknown) {
+export async function sendVkMessage(peerId: string | number, message: string, keyboard?: unknown) {
   const token = process.env.VK_GROUP_TOKEN;
   if (!token) throw new Error('VK_GROUP_TOKEN is not configured');
   const params = new URLSearchParams({
     access_token: token,
     v: '5.199',
-    user_id: String(userId),
+    peer_id: String(peerId),
     random_id: String(randomInt(1, 2147483647)),
     message
   });
