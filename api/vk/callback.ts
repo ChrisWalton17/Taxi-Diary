@@ -1,0 +1,131 @@
+import { adminDb, durationLabel, hashCode, mainKeyboard, rub, shiftNet, sendVkMessage } from './_shared';
+
+const HELP = [
+  '🤖 Дневник таксиста — команды бота',
+  '',
+  '🚕 Моя смена — активная смена и её показатели',
+  '💰 Сегодня — доход за сегодня',
+  '📅 Неделя — доход с понедельника',
+  '🧾 Последняя смена — подробности последней смены',
+  '❓ Помощь — список команд',
+  '',
+  'Для привязки аккаунта откройте приложение → Профиль → Настройки привязки VK.'
+].join('\n');
+
+export default async function handler(req: any, res: any) {
+  if (req.method !== 'POST') return res.status(405).send('Method not allowed');
+  const event = req.body || {};
+  if (String(event.group_id) !== String(process.env.VK_GROUP_ID || '244191942')) {
+    return res.status(403).send('forbidden');
+  }
+  if (String(event.secret || '') !== String(process.env.VK_CALLBACK_SECRET || '')) {
+    return res.status(403).send('forbidden');
+  }
+  if (event.type === 'confirmation') {
+    return res.status(200).send(process.env.VK_CONFIRMATION_CODE || '');
+  }
+  if (event.type !== 'message_new') return res.status(200).send('ok');
+
+  try {
+    const message = event.object?.message || event.object || {};
+    const senderId = message.from_id || message.sender_id;
+    const peerId = message.peer_id || senderId;
+    const text = String(message.text || '').trim();
+    if (!senderId || !peerId) return res.status(200).send('ok');
+
+    const db = adminDb();
+    const linkMatch = text.match(/^\/?(?:привязать|link)\s+(TAXI-[A-F0-9]{8})$/i);
+    if (linkMatch) {
+      const code = linkMatch[1].toUpperCase();
+      const { data: link, error } = await db.from('vk_link_codes').select('id,user_id,expires_at,used_at')
+        .eq('code_hash', hashCode(code)).maybeSingle();
+      if (error) throw error;
+      if (!link || link.used_at || new Date(link.expires_at).getTime() < Date.now()) {
+        await sendVkMessage(peerId, '⚠️ Код недействителен или уже истёк. Создайте новый код в приложении.');
+      } else {
+        const usedAt = new Date().toISOString();
+        const { data: claimed, error: claimError } = await db.from('vk_link_codes')
+          .update({ used_at: usedAt }).eq('id', link.id).is('used_at', null).select('id').maybeSingle();
+        if (claimError) throw claimError;
+        if (!claimed) {
+          await sendVkMessage(peerId, '⚠️ Этот код уже использован. Создайте новый код в приложении.');
+        } else {
+          const { error: profileError } = await db.from('profiles').update({
+            vk_user_id: String(senderId), vk_linked_at: usedAt
+          }).eq('id', link.user_id);
+          if (profileError) throw profileError;
+          await sendVkMessage(peerId, '✅ Аккаунт успешно привязан! Уведомления о завершении смены можно включить в приложении.', mainKeyboard);
+        }
+      }
+      return res.status(200).send('ok');
+    }
+
+    const { data: profile, error: profileError } = await db.from('profiles')
+      .select('id').eq('vk_user_id', String(senderId)).maybeSingle();
+    if (profileError) throw profileError;
+    if (!profile) {
+      await sendVkMessage(peerId, 'Привет! 👋 Чтобы связать бота с дневником, открой приложение → Профиль → Настройки привязки VK и отправь сюда команду /привязать с кодом.', mainKeyboard);
+      return res.status(200).send('ok');
+    }
+
+    const command = (message.payload && (() => { try { return JSON.parse(message.payload).command; } catch { return ''; } })()) || text.toLowerCase().replace(/^\//, '');
+    const shiftsQuery = () => db.from('shifts').select('*, expenses(*)').eq('user_id', profile.id).order('started_at', { ascending: false });
+    let reply = HELP;
+
+    if (['сегодня', 'today'].includes(command)) {
+      const start = new Date(); start.setHours(0, 0, 0, 0);
+      const { data, error } = await shiftsQuery().gte('started_at', start.toISOString());
+      if (error) throw error;
+      const rows = data || [];
+      reply = [
+        '💰 Результат за сегодня',
+        `🚕 Смен: ${rows.length}`,
+        `📦 Заказов: ${rows.reduce((n: number, s: any) => n + Number(s.orders || 0), 0)}`,
+        `💵 Чистыми: ${rub(rows.reduce((n: number, s: any) => n + shiftNet(s), 0))}`
+      ].join('\n');
+    } else if (['неделя', 'week'].includes(command)) {
+      const start = new Date(); start.setHours(0, 0, 0, 0); start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+      const { data, error } = await shiftsQuery().gte('started_at', start.toISOString());
+      if (error) throw error;
+      const rows = data || [];
+      reply = [
+        '📅 Результат за неделю',
+        `🚕 Смен: ${rows.length}`,
+        `📦 Заказов: ${rows.reduce((n: number, s: any) => n + Number(s.orders || 0), 0)}`,
+        `💵 Чистыми: ${rub(rows.reduce((n: number, s: any) => n + shiftNet(s), 0))}`
+      ].join('\n');
+    } else if (['последняя', 'last', 'последняя смена'].includes(command)) {
+      const { data, error } = await shiftsQuery().limit(1);
+      if (error) throw error;
+      const s = data?.[0];
+      reply = s ? [
+        '🧾 Последняя смена',
+        `📆 ${new Date(s.started_at).toLocaleDateString('ru-RU')}`,
+        `💵 Чистыми: ${rub(shiftNet(s))}`,
+        `📦 Заказов: ${Number(s.orders || 0)}`,
+        `⏱ На линии: ${durationLabel(s.started_at, s.ended_at, s.paused_ms)}`,
+        s.weather ? `🌦 Погода: ${s.weather}` : null,
+        s.rating ? `⭐ Оценка: ${s.rating}/5` : null
+      ].filter(Boolean).join('\n') : 'Пока нет сохранённых смен.';
+    } else if (['статус', 'смена', 'status', 'моя смена'].includes(command)) {
+      const { data, error } = await shiftsQuery().in('status', ['active', 'paused']).limit(1);
+      if (error) throw error;
+      const s = data?.[0];
+      reply = s ? [
+        s.status === 'paused' ? '⏸ Смена на паузе' : '🚕 Смена идёт',
+        `🕒 Начало: ${new Date(s.started_at).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}`,
+        `📦 Заказов: ${Number(s.orders || 0)}`,
+        `🚗 Пробег: ${Math.max(0, Number(s.end_odometer || s.start_odometer) - Number(s.start_odometer))} км`
+      ].join('\n') : 'Сейчас активной смены нет.';
+    } else if (['помощь', 'help', 'начать', 'start'].includes(command)) {
+      reply = HELP;
+    } else {
+      reply = 'Не понял команду. Напиши /помощь, чтобы увидеть список команд.';
+    }
+
+    await sendVkMessage(peerId, reply, mainKeyboard);
+  } catch (error: any) {
+    console.error('VK callback error:', error);
+  }
+  return res.status(200).send('ok');
+}
