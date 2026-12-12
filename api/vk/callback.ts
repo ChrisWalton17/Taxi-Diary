@@ -1,4 +1,4 @@
-import { adminDb, durationLabel, hashCode, mainKeyboard, rub, shiftNet, sendVkMessage } from './_shared';
+import { adminDb, durationLabel, hashCode, mainKeyboard, rub, shiftNet, sendVkMessage } from '../../lib/vk';
 
 const HELP = [
   '🤖 Дневник таксиста — команды бота',
@@ -15,6 +15,7 @@ const HELP = [
 export default async function handler(req: any, res: any) {
   if (req.method !== 'POST') return res.status(405).send('Method not allowed');
   const event = req.body || {};
+  if (!process.env.VK_CALLBACK_SECRET || !process.env.VK_CONFIRMATION_CODE || !process.env.VK_GROUP_TOKEN) return res.status(500).send('VK is not configured');
   if (String(event.group_id) !== String(process.env.VK_GROUP_ID || '244191942')) {
     return res.status(403).send('forbidden');
   }
