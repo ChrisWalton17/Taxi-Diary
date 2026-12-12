@@ -35,7 +35,7 @@ export default async function handler(req: any, res: any) {
     if (!senderId || !peerId) return res.status(200).send('ok');
 
     const db = adminDb();
-    const linkMatch = text.match(/^\/?(?:привязать|link)\s+(TAXI-[A-F0-9]{8})$/i);
+    const linkMatch = text.match(/^\/?(?:привязать|link)\s+(TAXI-[A-F0-9]{12})$/i);
     if (linkMatch) {
       const code = linkMatch[1].toUpperCase();
       const { data: link, error } = await db.from('vk_link_codes').select('id,user_id,expires_at,used_at')
