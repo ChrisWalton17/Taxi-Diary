@@ -16,6 +16,7 @@ create table if not exists public.shifts (
   start_odometer numeric(12,1) not null,
   end_odometer numeric(12,1),
   paused_ms bigint not null default 0,
+  paused_at timestamptz,
   orders integer not null default 0,
   card numeric(12,2) not null default 0,
   cash numeric(12,2) not null default 0,
@@ -62,3 +63,6 @@ create trigger on_auth_user_created after insert on auth.users for each row exec
 alter table public.shifts add column if not exists weather text check (weather is null or weather in ('Сухое','Снег','Дождь','Ливень','Гололёд','Туман'));
 alter table public.shifts add column if not exists rating smallint check (rating is null or rating between 1 and 5);
 alter table public.profiles add column if not exists display_name text;
+
+-- Restore pause timestamps for shifts after app restarts.
+alter table public.shifts add column if not exists paused_at timestamptz;
