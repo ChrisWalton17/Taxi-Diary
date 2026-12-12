@@ -16,7 +16,7 @@ export default async function handler(req: any, res: any) {
     await db.from('vk_link_codes').update({ used_at: new Date().toISOString() })
       .eq('user_id', userId).is('used_at', null);
 
-    const code = 'TAXI-' + randomBytes(4).toString('hex').toUpperCase();
+    const code = 'TAXI-' + randomBytes(6).toString('hex').toUpperCase();
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
     const { error } = await db.from('vk_link_codes').insert({
       user_id: userId, code_hash: hashCode(code), expires_at: expiresAt
