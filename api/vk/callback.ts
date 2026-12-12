@@ -69,7 +69,9 @@ export default async function handler(req: any, res: any) {
       return res.status(200).send('ok');
     }
 
-    let payloadCommand = '';\n    try { const payload = typeof message.payload === 'string' ? JSON.parse(message.payload) : message.payload; payloadCommand = payload?.command || ''; } catch { payloadCommand = ''; }\n    const command = payloadCommand || text.toLowerCase().replace(/^\\/+/, '').replace(/^[^\\p{L}\\p{N}]+/u, '').trim();
+    let payloadCommand = '';
+    try { const payload = typeof message.payload === 'string' ? JSON.parse(message.payload) : message.payload; payloadCommand = payload?.command || ''; } catch { payloadCommand = ''; }
+    const command = payloadCommand || text.toLowerCase().replace(/^\/+/, '').replace(/^[^\p{L}\p{N}]+/u, '').trim();
     const shiftsQuery = () => db.from('shifts').select('*, expenses(*)').eq('user_id', profile.id).order('started_at', { ascending: false });
     let reply = HELP;
 
