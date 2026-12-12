@@ -64,5 +64,8 @@ alter table public.shifts add column if not exists weather text check (weather i
 alter table public.shifts add column if not exists rating smallint check (rating is null or rating between 1 and 5);
 alter table public.profiles add column if not exists display_name text;
 
--- Restore pause timestamps for shifts after app restarts.
+-- Restore pause timestamps and repair legacy NULL pause durations.
 alter table public.shifts add column if not exists paused_at timestamptz;
+update public.shifts set paused_ms = 0 where paused_ms is null;
+alter table public.shifts alter column paused_ms set default 0;
+alter table public.shifts alter column paused_ms set not null;
