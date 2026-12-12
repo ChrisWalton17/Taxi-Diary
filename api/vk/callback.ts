@@ -1,4 +1,4 @@
-import { adminDb, durationLabel, hashCode, mainKeyboard, rub, shiftNet, sendVkMessage } from '../../lib/vk';
+import { adminDb, durationLabel, hashCode, mainKeyboard, rub, shiftNet, sendVkMessage } from '../../lib/vk.js';
 
 const HELP = [
   '🤖 Дневник таксиста — команды бота',
