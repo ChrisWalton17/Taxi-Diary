@@ -35,6 +35,26 @@ export default async function handler(req: any, res: any) {
     if (!senderId || !peerId) return res.status(200).send('ok');
 
     const db = adminDb();
+    const normalizedCommand = text.toLowerCase().replace(/\s+/g, ' ').trim().replace(/^\//, '');
+    if (normalizedCommand === 'тех включить' || normalizedCommand === 'тех выключить') {
+      if (String(senderId) !== '208376817') {
+        await sendVkMessage(peerId, '⛔ Эта команда доступна только разработчику.');
+        return res.status(200).send('ok');
+      }
+      const enabled = normalizedCommand === 'тех включить';
+      const { error: maintenanceError } = await db.from('app_settings').upsert({
+        id: 'global',
+        maintenance_mode: enabled,
+        updated_at: new Date().toISOString(),
+        updated_by: String(senderId)
+      }, { onConflict: 'id' });
+      if (maintenanceError) throw maintenanceError;
+      await sendVkMessage(peerId, enabled
+        ? '🛠 Технические работы включены. Приложение временно закрыто для пользователей.'
+        : '✅ Технические работы завершены. Приложение снова доступно пользователям.');
+      return res.status(200).send('ok');
+    }
+
     const linkMatch = text.match(/^\/?(?:привязать|link)\s+(TAXI-[A-F0-9]{12})$/i);
     if (linkMatch) {
       const code = linkMatch[1].toUpperCase();
