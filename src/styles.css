@@ -110,7 +110,8 @@ input,select,textarea{font-size:16px!important}
 .streak-card strong{display:block;font-size:17px;letter-spacing:-.4px}
 .streak-card span{display:block;color:var(--muted);font-size:10px;margin-top:5px}
 .streak-fire{font-size:24px}
-.earnings-calendar{padding:18px}
+.earnings-calendar{padding:18px;margin-bottom:16px;position:relative;z-index:1}
+.analytics-grid{position:relative;z-index:0}
 .calendar-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}
 .calendar-heading .eyebrow{margin:0 0 5px}
 .calendar-heading h3{margin:0;text-transform:capitalize;font-size:17px}
