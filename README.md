@@ -50,3 +50,14 @@ npm run dev
 - Погода и оценка смены при завершении.
 - История, карточка смены, аналитика и цели на день/неделю/месяц.
 - Светлая, тёмная и новогодняя темы; PWA для iPhone.
+
+
+## Taxi Diary 2.1 Release — maintenance mode
+
+Run the migration in supabase/migrations/20261215_maintenance_mode.sql in the Supabase SQL Editor (or execute the matching section at the end of supabase/schema.sql).
+
+The VK community bot accepts maintenance commands only from developer VK ID 208376817:
+- /тех включить — enables the maintenance screen for all app visitors.
+- /тех выключить — disables maintenance mode and restores app access.
+
+The app checks the maintenance status every 15 seconds. The status endpoint uses the server-side SUPABASE_SERVICE_ROLE_KEY; do not expose this key in any VITE_ variable.
