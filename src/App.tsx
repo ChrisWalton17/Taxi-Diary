@@ -51,6 +51,12 @@ function App(){
  const dark=theme==='dark'||theme==='winter'; const winter=theme==='winter';
  const dayShifts=shifts.filter(s=>localDayKey(new Date(s.startedAt))===localDayKey(new Date()));
  const net=(s:Shift)=>((s.card||0)+(s.cash||0)+(s.bonus||0)+(s.tips||0)-(s.yandexFee||0)-(s.parkFee||0)-(s.tax||0)-s.expenses.reduce((a,e)=>a+e.amount,0));
+ const calendarNow=new Date(); const calendarYear=calendarNow.getFullYear(); const calendarMonth=calendarNow.getMonth(); const calendarMonthName=calendarNow.toLocaleDateString('ru-RU',{month:'long',year:'numeric'}); const calendarDaysCount=new Date(calendarYear,calendarMonth+1,0).getDate(); const calendarOffset=(new Date(calendarYear,calendarMonth,1).getDay()+6)%7; const calendarCells=Array.from({length:calendarDaysCount},(_,i)=>i+1);
+ const dailyEarnings=new Map<string,{amount:number;count:number}>(); shifts.forEach(s=>{const key=localDayKey(new Date(s.startedAt));const entry=dailyEarnings.get(key)||{amount:0,count:0};entry.amount+=net(s);entry.count+=1;dailyEarnings.set(key,entry)});
+ const calendarMax=Math.max(1,...Array.from(dailyEarnings.values()).map(x=>Math.max(0,x.amount)));
+ const workedDates=new Set(shifts.map(s=>localDayKey(new Date(s.startedAt)))); let streakCursor=new Date();streakCursor.setHours(0,0,0,0);if(!workedDates.has(localDayKey(streakCursor)))streakCursor.setDate(streakCursor.getDate()-1);let currentStreak=0;while(workedDates.has(localDayKey(streakCursor))&&currentStreak<4000){currentStreak++;streakCursor.setDate(streakCursor.getDate()-1)};
+ const registeredDays=user?.created_at?Math.max(0,Math.floor((Date.now()-new Date(user.created_at).getTime())/86400000)):0; const registeredDaysWord=registeredDays%10===1&&registeredDays%100!==11?'день':registeredDays%10>=2&&registeredDays%10<=4&&(registeredDays%100<12||registeredDays%100>14)?'дня':'дней';
+
  const weekNet=shifts.filter(s=>{const d=new Date(s.startedAt),n=new Date(),monday=new Date();monday.setHours(0,0,0,0);monday.setDate(monday.getDate()-((monday.getDay()+6)%7));return d>=monday}).reduce((v,s)=>v+net(s),0);
  const monthNet=shifts.filter(s=>{const d=new Date(s.startedAt),n=new Date();return d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()}).reduce((v,s)=>v+net(s),0);
  const startPeriod=()=>{const d=new Date();d.setHours(0,0,0,0);if(period==='week')d.setDate(d.getDate()-((d.getDay()+6)%7));if(period==='month')d.setDate(1);if(period==='year')d.setMonth(0,1);return d;};
