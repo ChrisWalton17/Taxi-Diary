@@ -7,7 +7,8 @@ type Weather='Сухое'|'Снег'|'Дождь'|'Ливень'|'Гололёд
 type Shift={id:string;startedAt:string;endedAt?:string;startOdo:number;endOdo?:number;pausedAt?:string;pausedMs:number;status:'active'|'paused'|'done';orders?:number;card?:number;cash?:number;bonus?:number;tips?:number;yandexFee?:number;parkFee?:number;tax?:number;weather?:Weather;rating?:number;expenses:Expense[];};
 const weatherOptions:Weather[]=['Сухое','Снег','Дождь','Ливень','Гололёд','Туман'];
 const money=(n:number)=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(n)+' ₽';
-const today=()=>new Date().toISOString().slice(0,10);\nconst localDayKey=(d:Date)=>{const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+day};
+const today=()=>new Date().toISOString().slice(0,10);
+const localDayKey=(d:Date)=>{const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+day};
 const initial:Shift[]=[];
 const expenseKinds=[{name:'Топливо',icon:Fuel},{name:'Питание',icon:Coffee},{name:'Мойка',icon:WashingMachine},{name:'Штраф',icon:ShieldCheck}];
 const toDbShift=(s:Shift,userId:string)=>({id:s.id,user_id:userId,started_at:s.startedAt,ended_at:s.endedAt??null,start_odometer:s.startOdo,end_odometer:s.endOdo??null,paused_at:s.status==='paused'?(s.pausedAt||new Date().toISOString()):null,paused_ms:Number.isFinite(Number(s.pausedMs))?Math.max(0,Number(s.pausedMs)):0,orders:s.orders||0,card:s.card||0,cash:s.cash||0,yandex_bonus:s.bonus||0,tips:s.tips||0,yandex_fee:s.yandexFee||0,park_fee:s.parkFee||0,self_employed_tax:s.tax||0,status:s.status,weather:s.weather||null,rating:s.rating||null});
