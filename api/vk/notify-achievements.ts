@@ -25,17 +25,25 @@ export default async function handler(req: any, res: any) {
     const stats = calculateAchievementStats(netRows, timeZone);
     const unlockDates = calculateAchievementUnlockDates(netRows, timeZone);
     const earned = ACHIEVEMENTS.filter(item => stats[item.metric] >= item.target && Boolean(unlockDates[item.id]));
-    if (!earned.length) return res.status(200).json({ unlocked: [], dates: {} });
     const { data: existing, error: existingError } = await db.from('user_achievements')
-      .select('achievement_id').eq('user_id', authData.user.id).in('achievement_id', earned.map(item => item.id));
+      .select('achievement_id').eq('user_id', authData.user.id);
     if (existingError) throw existingError;
     const existingIds = new Set((existing || []).map((item: any) => item.achievement_id));
+    const earnedIds = new Set(earned.map(item => item.id));
     const newlyEarned = earned.filter(item => !existingIds.has(item.id));
-    const { error: saveError } = await db.from('user_achievements').upsert(
-      earned.map(item => ({ user_id: authData.user.id, achievement_id: item.id, unlocked_at: unlockDates[item.id] })),
-      { onConflict: 'user_id,achievement_id' }
-    );
-    if (saveError) throw saveError;
+    const staleIds = [...existingIds].filter(id => !earnedIds.has(id));
+    if (staleIds.length) {
+      const { error: deleteError } = await db.from('user_achievements')
+        .delete().eq('user_id', authData.user.id).in('achievement_id', staleIds);
+      if (deleteError) throw deleteError;
+    }
+    if (earned.length) {
+      const { error: saveError } = await db.from('user_achievements').upsert(
+        earned.map(item => ({ user_id: authData.user.id, achievement_id: item.id, unlocked_at: unlockDates[item.id] })),
+        { onConflict: 'user_id,achievement_id' }
+      );
+      if (saveError) throw saveError;
+    }
     const { data: profile, error: profileError } = await db.from('profiles')
       .select('vk_user_id,vk_achievement_notifications').eq('id', authData.user.id).maybeSingle();
     if (profileError) throw profileError;
