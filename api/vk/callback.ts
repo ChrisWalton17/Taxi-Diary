@@ -134,7 +134,7 @@ export default async function handler(req: any, res: any) {
         return parts.find(p => p.type === 'year')?.value === currentYear && parts.find(p => p.type === 'month')?.value === currentMonth
           ? sum + shiftNet(shift) : sum;
       }, 0);
-      await sendVkPhoto(peerId, image, `📊 Твой календарь заработка за ${now.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric', timeZone })}.\\n💰 Итого: ${rub(total)}\\n\\nВ ячейках указаны дата и чистый доход за день.`, mainKeyboard);
+      await sendVkPhoto(peerId, image, `📊 Твой календарь заработка за ${now.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric', timeZone })}.\n💰 Итого: ${rub(total)}\n\nВ ячейках указаны дата и чистый доход за день.`, mainKeyboard);
       return res.status(200).send('ok');
     } else if (['цель', 'цели', 'goals', 'goal'].includes(command)) {
       const now = new Date();
