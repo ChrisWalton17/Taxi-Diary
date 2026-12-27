@@ -162,3 +162,7 @@ input,select,textarea{font-size:16px!important}
 .achievement-progress{height:4px;margin-top:2px}
 .achievement-tile small{font-size:8px;color:var(--muted);font-variant-numeric:tabular-nums}
 @media(max-width:350px){.achievements-grid{gap:7px}.achievement-tile{padding:9px}.achievement-tile>b{font-size:10px}}
+
+/* Achievement dates */
+.achievement-unlocked-date{display:block;color:#49b987;font-size:9px;font-weight:650;line-height:1.35;margin-top:1px}
+.achievement-tile.unlocked .achievement-status{color:#49b987}
