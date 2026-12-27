@@ -128,7 +128,7 @@ export default async function handler(req: any, res: any) {
       const rows = data || [];
       const total = rows.reduce((sum: number, shift: any) => sum + shiftNet(shift), 0);
       const image = renderEarningsCalendar(rows, now);
-      await sendVkPhoto(peerId, image, `📊 Твой календарь заработка за ${now.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })}.\\n💰 Итого: ${rub(total)}\\n\\nЗелёные дни — доход, бордовые — отрицательный результат.`, mainKeyboard);
+      await sendVkPhoto(peerId, image, `📊 Твой календарь заработка за ${now.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })}.\n💰 Итого: ${rub(total)}\n\nЗелёные дни — доход, бордовые — отрицательный результат.`, mainKeyboard);
       return res.status(200).send('ok');
     } else if (['цель', 'цели', 'goals', 'goal'].includes(command)) {
       const now = new Date();
@@ -154,7 +154,7 @@ export default async function handler(req: any, res: any) {
         const bar = '🟩'.repeat(filled) + '⬜'.repeat(10 - filled);
         const remaining = Math.max(0, g.target - g.value);
         return [` ${g.label}: ${rub(g.value)} / ${rub(g.target)}`, bar + ` ${percent}%`, remaining > 0 ? `Осталось: ${rub(remaining)}` : 'Цель выполнена! 🎉', ''];
-      }), 'Продолжай в том же духе! 🚕'].join('\\n');
+      }), 'Продолжай в том же духе! 🚕'].join('\n');
     } else if (['последняя', 'last', 'последняя смена'].includes(command)) {
       const { data, error } = await shiftsQuery().limit(1);
       if (error) throw error;
