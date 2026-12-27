@@ -149,7 +149,7 @@ export function renderEarningsCalendar(shifts: any[], now = new Date(), timeZone
   }
   const max = Math.max(1, ...[...totals.values()].filter(v => v > 0));
   const monthTotal = [...totals.values()].reduce((a, b) => a + b, 0);
-  const formatCanvasAmount = (value: number) => String(Math.round(value)).replace(/\\B(?=(\\d{3})+(?!\\d))/g, ' ');
+  const formatCanvasAmount = (value: number) => String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   ctx.fillStyle = '#a6c8ba'; ctx.font = '24px TaxiNoto'; ctx.textAlign = 'right';
   ctx.fillText('Итого за месяц', 1040, 160);
   ctx.fillStyle = '#63e6a3'; ctx.font = '700 38px TaxiNoto'; ctx.fillText(formatCanvasAmount(monthTotal) + ' руб.', 1040, 208);
