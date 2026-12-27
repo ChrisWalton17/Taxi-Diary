@@ -98,7 +98,7 @@ alter table public.user_achievements enable row level security;
 drop policy if exists "users read own achievements" on public.user_achievements;
 create policy "users read own achievements" on public.user_achievements for select using (auth.uid() = user_id);
 grant select on public.user_achievements to authenticated;
-grant select, insert on public.user_achievements to service_role;
+grant select, insert, update, delete on public.user_achievements to service_role;
 
 -- Store the driver's IANA timezone so VK analytics uses the same calendar as the app.
 alter table public.profiles
