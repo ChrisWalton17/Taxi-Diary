@@ -43,6 +43,10 @@ export const mainKeyboard = {
       { action: { type: 'text', label: '📅 Неделя', payload: { command: 'week' } }, color: 'secondary' }
     ],
     [
+      { action: { type: 'text', label: '📊 Аналитика', payload: { command: 'analytics' } }, color: 'positive' },
+      { action: { type: 'text', label: '🎯 Цели', payload: { command: 'goals' } }, color: 'positive' }
+    ],
+    [
       { action: { type: 'text', label: '🧾 Последняя смена', payload: { command: 'last' } }, color: 'secondary' },
       { action: { type: 'text', label: '❓ Помощь', payload: { command: 'help' } }, color: 'secondary' }
     ]
@@ -111,7 +115,7 @@ export async function sendVkPhoto(peerId: string | number, png: Buffer, caption:
 }
 
 export function renderEarningsCalendar(shifts: any[], now = new Date()) {
-  const width = 1000, height = 900, canvas = createCanvas(width, height), ctx = canvas.getContext('2d');
+  const width = 1000, height = 1080, canvas = createCanvas(width, height), ctx = canvas.getContext('2d');
   const gradient = ctx.createLinearGradient(0, 0, width, height);
   gradient.addColorStop(0, '#071d19'); gradient.addColorStop(1, '#123d31');
   ctx.fillStyle = gradient; ctx.fillRect(0, 0, width, height);
@@ -148,7 +152,7 @@ export function renderEarningsCalendar(shifts: any[], now = new Date()) {
     ctx.fillText(short, x + cellW/2, y + 78);
   }
   ctx.textAlign = 'left'; ctx.fillStyle = '#a6c8ba'; ctx.font = '20px Arial';
-  ctx.fillText('■ Нет смен', 62, 830); ctx.fillStyle = '#35a66d'; ctx.fillText('■ Больше доход', 270, 830);
-  ctx.fillStyle = '#e8fff4'; ctx.font = '17px Arial'; ctx.fillText('Данные синхронизированы с приложением', 60, 870);
+  ctx.fillText('■ Нет смен', 62, 1010); ctx.fillStyle = '#35a66d'; ctx.fillText('■ Больше доход', 270, 1010);
+  ctx.fillStyle = '#e8fff4'; ctx.font = '17px Arial'; ctx.fillText('Данные синхронизированы с приложением', 60, 1050);
   return canvas.toBuffer('image/png');
 }
