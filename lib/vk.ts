@@ -4,7 +4,7 @@ import { createCanvas, GlobalFonts } from '@napi-rs/canvas';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const cyrillicFontPath = require.resolve('@fontsource/noto-sans/files/noto-sans-cyrillic-400-normal.woff2');
+const cyrillicFontPath = require.resolve('@fontsource/noto-sans/files/noto-sans-cyrillic-400-normal.woff');
 GlobalFonts.registerFromPath(cyrillicFontPath, 'TaxiNoto');
 
 export function adminDb() {
