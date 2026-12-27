@@ -16,12 +16,12 @@ npm run dev
 3. Для интеграции VK отдельно выполните `supabase/vk-integration.sql`.
 4. Включите нужные настройки подтверждения email и redirect URLs в Authentication.
 
-## Интеграция VK (2.0 beta)
+## Интеграция VK (2.2 release)
 Реализованы:
 - одноразовый код привязки VK, действующий 10 минут;
-- команды бота: `/привязать TAXI-XXXXXXXXXXXX`, `/статус`, `/сегодня`, `/неделя`, `/последняя`, `/помощь`;
+- команды бота: `/привязать TAXI-XXXXXXXXXXXX`, `/статус`, `/сегодня`, `/неделя`, `/аналитика`, `/цель`, `/последняя`, `/помощь`;
 - клавиатура быстрых команд;
-- включение/выключение уведомлений о завершении смены;
+- отдельные уведомления о завершении смены, получении достижений и начале/окончании паузы;
 - отвязка VK в профиле приложения.
 
 ### Переменные окружения Vercel
@@ -61,3 +61,16 @@ The VK community bot accepts maintenance commands only from developer VK ID 2083
 - /тех выключить — disables maintenance mode and restores app access.
 
 The app checks the maintenance status every 15 seconds. The status endpoint uses the server-side SUPABASE_SERVICE_ROLE_KEY; do not expose this key in any VITE_ variable.
+
+
+## Taxi Diary 2.2 Release — achievements and VK
+Run `supabase/migrations/20261227_achievements_vk_notifications.sql` in the Supabase SQL Editor. It adds the achievement ledger and VK notification preferences. The same SQL is included at the end of `supabase/schema.sql`.
+
+The profile includes 28 achievements for completed shifts, consecutive work days, net earnings and distance. Existing progress is silently synchronized on login; new unlocks can be sent to VK when enabled.
+
+VK bot commands:
+- `/аналитика` — sends a PNG earnings calendar for the current month, rendered server-side with Canvas.
+- `/цель` — shows daily, weekly and monthly goal progress.
+- Both commands are also available from the persistent bot keyboard.
+
+VK settings include independent switches for shift-completion alerts, achievement alerts, and pause start/end alerts. The calendar image upload uses the existing community token and VK photo upload API; no additional Vercel secrets are required.
