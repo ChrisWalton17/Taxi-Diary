@@ -2,7 +2,7 @@ export type AchievementMetric = 'shifts' | 'streak' | 'earnings' | 'distance';
 export type AchievementDefinition = { id: string; title: string; description: string; icon: string; metric: AchievementMetric; target: number; unit: string; };
 export const ACHIEVEMENTS: AchievementDefinition[] = [
   ...[1,5,10,20,30,40,50,100,150,200,300,400,500].map(target=>({id:'shifts-'+target,title:target+' смен'+(target===1?'а':'') ,description:'Заверши '+target+' смен',icon:'🚕',metric:'shifts' as const,target,unit:'смен'})),
-  ...[5,7,30].map(target=>({id:'streak-'+target,title:target+' дней подряд',description:'Работай '+target+' дней подряд',icon:'🔥',metric:'streak' as const,target,unit:'дней'})),
+  ...[5,7,30].map(target=>({id:'streak-'+target,title:target+' смен подряд',description:'Выходи на смену '+target+' дней подряд',icon:'🔥',metric:'streak' as const,target,unit:'дней'})),
   ...[5000,10000,50000,100000,500000,1000000].map(target=>({id:'earnings-'+target,title:target>=1000000?'Первый миллион':new Intl.NumberFormat('ru-RU').format(target)+' ₽',description:'Заработай '+new Intl.NumberFormat('ru-RU').format(target)+' ₽ чистыми',icon:'💰',metric:'earnings' as const,target,unit:'₽'})),
   ...[100,300,500,1000,5000,10000].map(target=>({id:'distance-'+target,title:target.toLocaleString('ru-RU')+' км',description:'Проедь '+target.toLocaleString('ru-RU')+' км',icon:'🛣️',metric:'distance' as const,target,unit:'км'}))
 ];
