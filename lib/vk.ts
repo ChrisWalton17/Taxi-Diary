@@ -139,7 +139,6 @@ export function renderEarningsCalendar(shifts: any[], now = new Date(), timeZone
   ctx.fillText(monthLabel[0].toLocaleUpperCase('ru-RU') + monthLabel.slice(1), 60, 194);
   const year = current.year, month = current.month, days = new Date(Date.UTC(year, month, 0)).getUTCDate();
   const offset = new Date(Date.UTC(year, month - 1, 1)).getUTCDay() === 0 ? 6 : new Date(Date.UTC(year, month - 1, 1)).getUTCDay() - 1;
-  const monthPrefix = year + '-' + String(month).padStart(2, '0') + '-';
   const totals = new Map<number, number>();
   for (const shift of shifts) {
     const started = new Date(shift.started_at || shift.startedAt);
@@ -175,7 +174,7 @@ export function renderEarningsCalendar(shifts: any[], now = new Date(), timeZone
     ctx.fillText(amount, x + cellW / 2, y + 84);
     if (value != null) {
       ctx.fillStyle = '#b7d5c7'; ctx.font = '14px TaxiNoto';
-      ctx.fillText('₽', x + cellW / 2, y + 106);
+      ctx.fillText('руб.', x + cellW / 2, y + 106);
     }
   }
   const legendY = 1090;
