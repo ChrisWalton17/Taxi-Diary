@@ -74,3 +74,9 @@ VK bot commands:
 - Both commands are also available from the persistent bot keyboard.
 
 VK settings include independent switches for shift-completion alerts, achievement alerts, and pause start/end alerts. The calendar image upload uses the existing community token and VK photo upload API; no additional Vercel secrets are required.
+
+
+## Taxi Diary 2.2.1 hotfix
+Run `supabase/migrations/20261227_achievement_dates_calendar.sql` in Supabase SQL Editor. It adds the driver's IANA timezone to profiles so the VK calendar uses the same month and day boundaries as the app.
+
+Achievement streaks are calculated from distinct completed-work dates using timezone-safe calendar-day arithmetic. Existing achievement rows are reconciled on the next authenticated app load; their `unlocked_at` values are corrected to the first completed shift that crossed the threshold. The VK calendar registers a bundled Noto Sans Cyrillic font and displays weekday headings, day numbers and daily net earnings.
