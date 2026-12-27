@@ -11,6 +11,7 @@ export default async function handler(req: any, res: any) {
     const { data: authData, error: authError } = await db.auth.getUser(token);
     if (authError || !authData.user) return res.status(401).json({ error: 'Сессия недействительна' });
     const timeZone = String(req.body?.timeZone || 'UTC');
+    const silent = Boolean(req.body?.silent);
     const { data: shifts, error: shiftsError } = await db.from('shifts')
       .select('started_at,ended_at,status,start_odometer,end_odometer,card,cash,yandex_bonus,tips,yandex_fee,park_fee,self_employed_tax,expenses(*)')
       .eq('user_id', authData.user.id).eq('status', 'done');
@@ -41,7 +42,7 @@ export default async function handler(req: any, res: any) {
     const { data: profile, error: profileError } = await db.from('profiles')
       .select('vk_user_id,vk_achievement_notifications').eq('id', authData.user.id).maybeSingle();
     if (profileError) throw profileError;
-    if (newlyEarned.length && profile?.vk_user_id && profile.vk_achievement_notifications) {
+    if (!silent && newlyEarned.length && profile?.vk_user_id && profile.vk_achievement_notifications) {
       for (const item of newlyEarned) {
         await sendVkMessage(profile.vk_user_id, [
           '🏆 НОВОЕ ДОСТИЖЕНИЕ!',
