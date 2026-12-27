@@ -5,7 +5,9 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const cyrillicFontPath = require.resolve('@fontsource/noto-sans/files/noto-sans-cyrillic-400-normal.woff');
-GlobalFonts.registerFromPath(cyrillicFontPath, 'TaxiNoto');
+const latinFontPath = require.resolve('@fontsource/noto-sans/files/noto-sans-latin-400-normal.woff');
+GlobalFonts.registerFromPath(cyrillicFontPath, 'TaxiNotoCyrillic');
+GlobalFonts.registerFromPath(latinFontPath, 'TaxiNotoLatin');
 
 export function adminDb() {
   const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
@@ -133,9 +135,9 @@ export function renderEarningsCalendar(shifts: any[], now = new Date(), timeZone
   ctx.fillStyle = gradient; ctx.fillRect(0, 0, width, height);
   const current = datePartsInZone(now, timeZone);
   const monthLabel = new Intl.DateTimeFormat('ru-RU', { month: 'long', year: 'numeric', timeZone }).format(now);
-  ctx.fillStyle = '#e8fff4'; ctx.font = '700 42px TaxiNoto'; ctx.fillText('ДНЕВНИК ТАКСИСТА', 58, 76);
-  ctx.fillStyle = '#8edbb5'; ctx.font = '700 26px TaxiNoto'; ctx.fillText('КАЛЕНДАРЬ ЗАРАБОТКА', 60, 124);
-  ctx.fillStyle = '#ffffff'; ctx.font = '700 40px TaxiNoto';
+  ctx.fillStyle = '#e8fff4'; ctx.font = '700 42px TaxiNotoCyrillic, TaxiNotoLatin'; ctx.fillText('ДНЕВНИК ТАКСИСТА', 58, 76);
+  ctx.fillStyle = '#8edbb5'; ctx.font = '700 26px TaxiNotoCyrillic, TaxiNotoLatin'; ctx.fillText('КАЛЕНДАРЬ ЗАРАБОТКА', 60, 124);
+  ctx.fillStyle = '#ffffff'; ctx.font = '700 40px TaxiNotoCyrillic, TaxiNotoLatin';
   ctx.fillText(monthLabel[0].toLocaleUpperCase('ru-RU') + monthLabel.slice(1), 60, 194);
   const year = current.year, month = current.month, days = new Date(Date.UTC(year, month, 0)).getUTCDate();
   const offset = new Date(Date.UTC(year, month - 1, 1)).getUTCDay() === 0 ? 6 : new Date(Date.UTC(year, month - 1, 1)).getUTCDay() - 1;
@@ -150,14 +152,14 @@ export function renderEarningsCalendar(shifts: any[], now = new Date(), timeZone
   const max = Math.max(1, ...[...totals.values()].filter(v => v > 0));
   const monthTotal = [...totals.values()].reduce((a, b) => a + b, 0);
   const formatCanvasAmount = (value: number) => String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-  ctx.fillStyle = '#a6c8ba'; ctx.font = '24px TaxiNoto'; ctx.textAlign = 'right';
+  ctx.fillStyle = '#a6c8ba'; ctx.font = '24px TaxiNotoCyrillic, TaxiNotoLatin'; ctx.textAlign = 'right';
   ctx.fillText('Итого за месяц', 1040, 160);
-  ctx.fillStyle = '#63e6a3'; ctx.font = '700 38px TaxiNoto'; ctx.fillText(formatCanvasAmount(monthTotal) + ' руб.', 1040, 208);
+  ctx.fillStyle = '#63e6a3'; ctx.font = '700 38px TaxiNotoCyrillic, TaxiNotoLatin'; ctx.fillText(formatCanvasAmount(monthTotal) + ' руб.', 1040, 208);
   ctx.textAlign = 'left';
   const labels = ['ПН','ВТ','СР','ЧТ','ПТ','СБ','ВС'];
   const startX = 58, startY = 270, cellW = 126, cellH = 122, gap = 12;
   labels.forEach((label, i) => {
-    ctx.fillStyle = '#9bb8ad'; ctx.font = '700 22px TaxiNoto'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#9bb8ad'; ctx.font = '700 22px TaxiNotoCyrillic, TaxiNotoLatin'; ctx.textAlign = 'center';
     ctx.fillText(label, startX + i * (cellW + gap) + cellW / 2, startY - 18);
   });
   for (let day = 1; day <= days; day++) {
@@ -168,25 +170,25 @@ export function renderEarningsCalendar(shifts: any[], now = new Date(), timeZone
     ctx.fillStyle = level < 0 ? '#733b45' : value == null ? '#183b32' : level >= .75 ? '#168653' : level >= .5 ? '#236b4c' : level >= .25 ? '#2b5945' : '#24483b';
     ctx.beginPath(); ctx.roundRect(x, y, cellW, cellH, 20); ctx.fill();
     if (day === current.day) { ctx.strokeStyle = '#69e5a5'; ctx.lineWidth = 4; ctx.stroke(); }
-    ctx.fillStyle = '#f1fff7'; ctx.font = '700 32px TaxiNoto'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#f1fff7'; ctx.font = '700 32px TaxiNotoCyrillic, TaxiNotoLatin'; ctx.textAlign = 'center';
     ctx.fillText(String(day), x + cellW / 2, y + 46);
-    ctx.fillStyle = value == null ? '#7f9d91' : '#e5fff0'; ctx.font = '700 18px TaxiNoto';
+    ctx.fillStyle = value == null ? '#7f9d91' : '#e5fff0'; ctx.font = '700 18px TaxiNotoCyrillic, TaxiNotoLatin';
     const amount = value == null ? '—' : formatCanvasAmount(value);
     ctx.fillText(amount, x + cellW / 2, y + 84);
     if (value != null) {
-      ctx.fillStyle = '#b7d5c7'; ctx.font = '14px TaxiNoto';
+      ctx.fillStyle = '#b7d5c7'; ctx.font = '14px TaxiNotoCyrillic, TaxiNotoLatin';
       ctx.fillText('руб.', x + cellW / 2, y + 106);
     }
   }
   const legendY = 1090;
-  ctx.textAlign = 'left'; ctx.font = '20px TaxiNoto'; ctx.fillStyle = '#a6c8ba';
+  ctx.textAlign = 'left'; ctx.font = '20px TaxiNotoCyrillic, TaxiNotoLatin'; ctx.fillStyle = '#a6c8ba';
   ctx.fillText('Нет смен', 88, legendY);
   ctx.fillStyle = '#183b32'; ctx.beginPath(); ctx.roundRect(58, legendY - 20, 20, 20, 5); ctx.fill();
   ctx.fillStyle = '#a6c8ba'; ctx.fillText('Доход', 260, legendY);
   ctx.fillStyle = '#168653'; ctx.beginPath(); ctx.roundRect(230, legendY - 20, 20, 20, 5); ctx.fill();
   ctx.fillStyle = '#e8a0a8'; ctx.fillText('Убыток', 420, legendY);
   ctx.fillStyle = '#733b45'; ctx.beginPath(); ctx.roundRect(390, legendY - 20, 20, 20, 5); ctx.fill();
-  ctx.fillStyle = '#a6c8ba'; ctx.font = '16px TaxiNoto';
+  ctx.fillStyle = '#a6c8ba'; ctx.font = '16px TaxiNotoCyrillic, TaxiNotoLatin';
   ctx.fillText('Суммы указаны чистым доходом за день', 58, 1135);
   return canvas.toBuffer('image/png');
 }
