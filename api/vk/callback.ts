@@ -84,7 +84,7 @@ export default async function handler(req: any, res: any) {
     }
 
     const { data: profile, error: profileError } = await db.from('profiles')
-      .select('id').eq('vk_user_id', String(senderId)).maybeSingle();
+      .select('id,time_zone').eq('vk_user_id', String(senderId)).maybeSingle();
     if (profileError) throw profileError;
     if (!profile) {
       await sendVkMessage(peerId, 'Привет! 👋 Чтобы связать бота с дневником, открой приложение → Профиль → Настройки привязки VK и отправь сюда команду /привязать с кодом.', mainKeyboard);
@@ -121,14 +121,20 @@ export default async function handler(req: any, res: any) {
       ].join('\n');
     } else if (['аналитика', 'analytics'].includes(command)) {
       const now = new Date();
-      const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-      const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-      const { data, error } = await shiftsQuery().gte('started_at', monthStart.toISOString()).lt('started_at', nextMonth.toISOString());
+      const timeZone = String(profile.time_zone || 'UTC');
+      const { data, error } = await shiftsQuery();
       if (error) throw error;
       const rows = data || [];
-      const total = rows.reduce((sum: number, shift: any) => sum + shiftNet(shift), 0);
-      const image = renderEarningsCalendar(rows, now);
-      await sendVkPhoto(peerId, image, `📊 Твой календарь заработка за ${now.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })}.\n💰 Итого: ${rub(total)}\n\nЗелёные дни — доход, бордовые — отрицательный результат.`, mainKeyboard);
+      const image = renderEarningsCalendar(rows, now, timeZone);
+      const monthParts = new Intl.DateTimeFormat('en-GB', { timeZone, year: 'numeric', month: '2-digit' }).formatToParts(now);
+      const currentYear = monthParts.find(p => p.type === 'year')?.value;
+      const currentMonth = monthParts.find(p => p.type === 'month')?.value;
+      const total = rows.reduce((sum: number, shift: any) => {
+        const parts = new Intl.DateTimeFormat('en-GB', { timeZone, year: 'numeric', month: '2-digit' }).formatToParts(new Date(shift.started_at));
+        return parts.find(p => p.type === 'year')?.value === currentYear && parts.find(p => p.type === 'month')?.value === currentMonth
+          ? sum + shiftNet(shift) : sum;
+      }, 0);
+      await sendVkPhoto(peerId, image, `📊 Твой календарь заработка за ${now.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric', timeZone })}.\\n💰 Итого: ${rub(total)}\\n\\nВ ячейках указаны дата и чистый доход за день.`, mainKeyboard);
       return res.status(200).send('ok');
     } else if (['цель', 'цели', 'goals', 'goal'].includes(command)) {
       const now = new Date();
