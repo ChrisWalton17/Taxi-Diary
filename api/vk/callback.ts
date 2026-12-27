@@ -1,4 +1,4 @@
-import { adminDb, durationLabel, hashCode, mainKeyboard, rub, shiftNet, sendVkMessage } from '../../lib/vk.js';
+import { adminDb, durationLabel, hashCode, mainKeyboard, renderEarningsCalendar, rub, shiftNet, sendVkMessage, sendVkPhoto } from '../../lib/vk.js';
 
 const HELP = [
   '🤖 Дневник таксиста — команды бота',
@@ -117,6 +117,42 @@ export default async function handler(req: any, res: any) {
         `📦 Заказов: ${rows.reduce((n: number, s: any) => n + Number(s.orders || 0), 0)}`,
         `💵 Чистыми: ${rub(rows.reduce((n: number, s: any) => n + shiftNet(s), 0))}`
       ].join('\n');
+    } else if (['аналитика', 'analytics'].includes(command)) {
+      const now = new Date();
+      const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+      const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+      const { data, error } = await shiftsQuery().gte('started_at', monthStart.toISOString()).lt('started_at', nextMonth.toISOString());
+      if (error) throw error;
+      const rows = data || [];
+      const total = rows.reduce((sum: number, shift: any) => sum + shiftNet(shift), 0);
+      const image = renderEarningsCalendar(rows, now);
+      await sendVkPhoto(peerId, image, `📊 Твой календарь заработка за ${now.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })}.\\n💰 Итого: ${rub(total)}\\n\\nЗелёные дни — доход, бордовые — отрицательный результат.`, mainKeyboard);
+      return res.status(200).send('ok');
+    } else if (['цель', 'цели', 'goals', 'goal'].includes(command)) {
+      const now = new Date();
+      const dayStart = new Date(now); dayStart.setHours(0, 0, 0, 0);
+      const weekStart = new Date(dayStart); weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
+      const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+      const [{ data: settings, error: settingsError }, { data: allShifts, error: goalsError }] = await Promise.all([
+        db.from('profiles').select('daily_goal,weekly_goal,monthly_goal').eq('id', profile.id).maybeSingle(),
+        shiftsQuery()
+      ]);
+      if (settingsError) throw settingsError;
+      if (goalsError) throw goalsError;
+      const rows = allShifts || [];
+      const sumFrom = (start: Date) => rows.filter((s: any) => new Date(s.started_at) >= start).reduce((sum: number, s: any) => sum + shiftNet(s), 0);
+      const goals = [
+        { label: 'День', value: sumFrom(dayStart), target: Number(settings?.daily_goal || 2000) },
+        { label: 'Неделя', value: sumFrom(weekStart), target: Number(settings?.weekly_goal || 10000) },
+        { label: 'Месяц', value: sumFrom(monthStart), target: Number(settings?.monthly_goal || 40000) }
+      ];
+      reply = ['🎯 ТВОИ ЦЕЛИ', '', ...goals.flatMap(g => {
+        const percent = Math.max(0, Math.round(g.value / Math.max(g.target, 1) * 100));
+        const filled = Math.min(10, Math.floor(percent / 10));
+        const bar = '🟩'.repeat(filled) + '⬜'.repeat(10 - filled);
+        const remaining = Math.max(0, g.target - g.value);
+        return [` ${g.label}: ${rub(g.value)} / ${rub(g.target)}`, bar + ` ${percent}%`, remaining > 0 ? `Осталось: ${rub(remaining)}` : 'Цель выполнена! 🎉', ''];
+      }), 'Продолжай в том же духе! 🚕'].join('\\n');
     } else if (['последняя', 'last', 'последняя смена'].includes(command)) {
       const { data, error } = await shiftsQuery().limit(1);
       if (error) throw error;
