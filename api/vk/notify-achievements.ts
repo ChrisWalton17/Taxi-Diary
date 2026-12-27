@@ -1,5 +1,5 @@
 import { adminDb, sendVkMessage } from '../../lib/vk.js';
-import { ACHIEVEMENTS, calculateAchievementStats } from '../../lib/achievements.js';
+import { ACHIEVEMENTS, calculateAchievementStats, calculateAchievementUnlockDates } from '../../lib/achievements.js';
 
 export default async function handler(req: any, res: any) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
@@ -14,7 +14,7 @@ export default async function handler(req: any, res: any) {
     const silent = Boolean(req.body?.silent);
     const { data: shifts, error: shiftsError } = await db.from('shifts')
       .select('started_at,ended_at,status,start_odometer,end_odometer,card,cash,yandex_bonus,tips,yandex_fee,park_fee,self_employed_tax,expenses(*)')
-      .eq('user_id', authData.user.id).eq('status', 'done');
+      .eq('user_id', authData.user.id).eq('status', 'done').order('ended_at', { ascending: true });
     if (shiftsError) throw shiftsError;
     const rows = shifts || [];
     const netRows = rows.map((s: any) => ({
@@ -50,11 +50,11 @@ export default async function handler(req: any, res: any) {
           item.icon + ' ' + item.title,
           item.description,
           '',
-          'Так держать! Продолжай в том же духе 🚕'
+          '📅 Получено: ' + new Date(unlockDates[item.id]).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }),\n          '',\n          'Так держать! Продолжай в том же духе 🚕'
         ].join('\n'));
       }
     }
-    return res.status(200).json({ unlocked: newlyEarned.map(item => item.id), notified: Boolean(profile?.vk_user_id && profile?.vk_achievement_notifications) });
+    return res.status(200).json({ unlocked: newlyEarned.map(item => item.id), dates: unlockDates, notified: Boolean(profile?.vk_user_id && profile?.vk_achievement_notifications) });
   } catch (error: any) {
     console.error('VK achievement notification error:', error);
     return res.status(500).json({ error: error.message || 'Не удалось проверить достижения' });
