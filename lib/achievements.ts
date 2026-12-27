@@ -7,13 +7,13 @@ export const ACHIEVEMENTS: AchievementDefinition[] = [
   ...[100,300,500,1000,5000,10000].map(target=>({id:'distance-'+target,title:target.toLocaleString('ru-RU')+' км',description:'Проедь '+target.toLocaleString('ru-RU')+' км',icon:'🛣️',metric:'distance' as const,target,unit:'км'}))
 ];
 export type AchievementStats = { shifts:number; streak:number; earnings:number; distance:number };
-export function calculateAchievementStats(shifts:any[]):AchievementStats {
+export function calculateAchievementStats(shifts:any[], timeZone?:string):AchievementStats {
   const done=shifts.filter(s=>s.status==='done'||s.status==='completed'||Boolean(s.endedAt||s.ended_at));
   const dates=new Set<string>();
   let earnings=0,distance=0;
   for(const s of done){
     const started=s.startedAt||s.started_at;
-    if(started){const d=new Date(started);dates.add([d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'));}
+    if(started){const d=new Date(started);const parts=timeZone?new Intl.DateTimeFormat('en-CA',{timeZone,year:'numeric',month:'2-digit',day:'2-digit'}).format(d):[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');dates.add(parts);}
     earnings+=Number(s.netIncome??s.net_income??0);
     const start=Number(s.startOdo??s.start_odometer??0),end=Number(s.endOdo??s.end_odometer??0);
     if(Number.isFinite(start)&&Number.isFinite(end))distance+=Math.max(0,end-start);
