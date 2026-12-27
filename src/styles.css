@@ -137,3 +137,28 @@ input,select,textarea{font-size:16px!important}
 .member-since{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:11px;padding:14px;border-radius:17px;color:#ed7890;font-size:11px}
 .member-since span{color:var(--muted)}.member-since b{color:var(--ink)}
 @media(max-width:370px){.calendar-grid{gap:4px}.calendar-day{min-height:51px;border-radius:9px}.calendar-day b{font-size:10px}.calendar-day small{font-size:7px}.earnings-calendar{padding:14px}.calendar-legend{gap:4px}}
+
+/* Taxi Diary 2.2 achievements */
+.achievements-card{margin-top:13px;padding:18px;border-radius:24px}
+.achievements-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.achievements-heading .eyebrow{margin:0 0 5px}
+.achievements-heading h2{font-size:20px;letter-spacing:-.5px;margin:0}
+.achievements-heading>div:first-child>span{display:block;color:var(--muted);font-size:10px;margin-top:5px}
+.achievement-count{width:58px;height:58px;flex:none;border-radius:18px;background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--accent)}
+.achievement-count b{font-size:20px;line-height:1}
+.achievement-count span{font-size:9px;color:var(--muted);margin-top:4px}
+.achievement-overall,.achievement-progress{height:6px;border-radius:8px;background:var(--soft);overflow:hidden}
+.achievement-overall{margin-bottom:15px}
+.achievement-overall i,.achievement-progress i{height:100%;display:block;border-radius:inherit;background:linear-gradient(90deg,#49b987,#79dfaa);transition:width .5s ease}
+.achievements-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.achievement-tile{min-width:0;padding:12px;border:1px solid var(--border);border-radius:17px;background:var(--panel);display:flex;flex-direction:column;gap:7px;transition:transform .2s,border-color .2s}
+.achievement-tile.unlocked{border-color:#49b98770;background:linear-gradient(145deg,#49b98715,var(--panel))}
+.achievement-tile.locked{opacity:.76}
+.achievement-top{display:flex;align-items:center;justify-content:space-between}
+.achievement-emoji{font-size:23px}
+.achievement-status{font-size:12px;color:var(--accent)}
+.achievement-tile>b{font-size:11px;color:var(--ink);line-height:1.3}
+.achievement-description{font-size:9px;color:var(--muted);line-height:1.4;min-height:25px}
+.achievement-progress{height:4px;margin-top:2px}
+.achievement-tile small{font-size:8px;color:var(--muted);font-variant-numeric:tabular-nums}
+@media(max-width:350px){.achievements-grid{gap:7px}.achievement-tile{padding:9px}.achievement-tile>b{font-size:10px}}
