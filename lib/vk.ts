@@ -151,7 +151,7 @@ export function renderEarningsCalendar(shifts: any[], now = new Date(), timeZone
   const monthTotal = [...totals.values()].reduce((a, b) => a + b, 0);
   ctx.fillStyle = '#a6c8ba'; ctx.font = '24px TaxiNoto'; ctx.textAlign = 'right';
   ctx.fillText('Итого за месяц', 1040, 160);
-  ctx.fillStyle = '#63e6a3'; ctx.font = '700 38px TaxiNoto'; ctx.fillText(rub(monthTotal), 1040, 208);
+  ctx.fillStyle = '#63e6a3'; ctx.font = '700 38px TaxiNoto'; ctx.fillText(formatCanvasAmount(monthTotal) + ' руб.', 1040, 208);
   ctx.textAlign = 'left';
   const labels = ['ПН','ВТ','СР','ЧТ','ПТ','СБ','ВС'];
   const startX = 58, startY = 270, cellW = 126, cellH = 122, gap = 12;
@@ -170,7 +170,7 @@ export function renderEarningsCalendar(shifts: any[], now = new Date(), timeZone
     ctx.fillStyle = '#f1fff7'; ctx.font = '700 32px TaxiNoto'; ctx.textAlign = 'center';
     ctx.fillText(String(day), x + cellW / 2, y + 46);
     ctx.fillStyle = value == null ? '#7f9d91' : '#e5fff0'; ctx.font = '700 18px TaxiNoto';
-    const amount = value == null ? '—' : new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(value);
+    const amount = value == null ? '—' : formatCanvasAmount(value);
     ctx.fillText(amount, x + cellW / 2, y + 84);
     if (value != null) {
       ctx.fillStyle = '#b7d5c7'; ctx.font = '14px TaxiNoto';
