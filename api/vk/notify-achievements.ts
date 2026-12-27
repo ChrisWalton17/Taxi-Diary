@@ -50,7 +50,7 @@ export default async function handler(req: any, res: any) {
           '📅 Получено: ' + new Date(unlockDates[item.id]).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }),
           '',
           'Так держать! Продолжай в том же духе 🚕'
-        ].join('\\n'));
+        ].join('\n'));
       }
     }
     return res.status(200).json({ unlocked: newlyEarned.map(item => item.id), dates: unlockDates, notified: Boolean(profile?.vk_user_id && profile?.vk_achievement_notifications) });
