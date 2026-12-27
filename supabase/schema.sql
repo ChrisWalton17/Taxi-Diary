@@ -99,3 +99,7 @@ drop policy if exists "users read own achievements" on public.user_achievements;
 create policy "users read own achievements" on public.user_achievements for select using (auth.uid() = user_id);
 grant select on public.user_achievements to authenticated;
 grant select, insert on public.user_achievements to service_role;
+
+-- Store the driver's IANA timezone so VK analytics uses the same calendar as the app.
+alter table public.profiles
+  add column if not exists time_zone text not null default 'UTC';
