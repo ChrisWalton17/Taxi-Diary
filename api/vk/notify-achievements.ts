@@ -16,29 +16,26 @@ export default async function handler(req: any, res: any) {
       .select('started_at,ended_at,status,start_odometer,end_odometer,card,cash,yandex_bonus,tips,yandex_fee,park_fee,self_employed_tax,expenses(*)')
       .eq('user_id', authData.user.id).eq('status', 'done').order('ended_at', { ascending: true });
     if (shiftsError) throw shiftsError;
-    const rows = shifts || [];
-    const netRows = rows.map((s: any) => ({
+    const netRows = (shifts || []).map((s: any) => ({
       ...s,
       net_income: Number(s.card || 0) + Number(s.cash || 0) + Number(s.yandex_bonus || 0) + Number(s.tips || 0)
         - Number(s.yandex_fee || 0) - Number(s.park_fee || 0) - Number(s.self_employed_tax || 0)
         - (s.expenses || []).reduce((sum: number, item: any) => sum + Number(item.amount || 0), 0)
     }));
     const stats = calculateAchievementStats(netRows, timeZone);
-    const earned = ACHIEVEMENTS.filter(item => stats[item.metric] >= item.target);
-    if (!earned.length) return res.status(200).json({ unlocked: [] });
-    const ids = earned.map(item => item.id);
+    const unlockDates = calculateAchievementUnlockDates(netRows, timeZone);
+    const earned = ACHIEVEMENTS.filter(item => stats[item.metric] >= item.target && Boolean(unlockDates[item.id]));
+    if (!earned.length) return res.status(200).json({ unlocked: [], dates: {} });
     const { data: existing, error: existingError } = await db.from('user_achievements')
-      .select('achievement_id').eq('user_id', authData.user.id).in('achievement_id', ids);
+      .select('achievement_id').eq('user_id', authData.user.id).in('achievement_id', earned.map(item => item.id));
     if (existingError) throw existingError;
     const existingIds = new Set((existing || []).map((item: any) => item.achievement_id));
     const newlyEarned = earned.filter(item => !existingIds.has(item.id));
-    if (newlyEarned.length) {
-      const { error: insertError } = await db.from('user_achievements').upsert(
-        newlyEarned.map(item => ({ user_id: authData.user.id, achievement_id: item.id })),
-        { onConflict: 'user_id,achievement_id', ignoreDuplicates: true }
-      );
-      if (insertError) throw insertError;
-    }
+    const { error: saveError } = await db.from('user_achievements').upsert(
+      earned.map(item => ({ user_id: authData.user.id, achievement_id: item.id, unlocked_at: unlockDates[item.id] })),
+      { onConflict: 'user_id,achievement_id' }
+    );
+    if (saveError) throw saveError;
     const { data: profile, error: profileError } = await db.from('profiles')
       .select('vk_user_id,vk_achievement_notifications').eq('id', authData.user.id).maybeSingle();
     if (profileError) throw profileError;
@@ -50,8 +47,10 @@ export default async function handler(req: any, res: any) {
           item.icon + ' ' + item.title,
           item.description,
           '',
-          '📅 Получено: ' + new Date(unlockDates[item.id]).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }),\n          '',\n          'Так держать! Продолжай в том же духе 🚕'
-        ].join('\n'));
+          '📅 Получено: ' + new Date(unlockDates[item.id]).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }),
+          '',
+          'Так держать! Продолжай в том же духе 🚕'
+        ].join('\\n'));
       }
     }
     return res.status(200).json({ unlocked: newlyEarned.map(item => item.id), dates: unlockDates, notified: Boolean(profile?.vk_user_id && profile?.vk_achievement_notifications) });
