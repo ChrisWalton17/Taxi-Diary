@@ -55,7 +55,7 @@ export default async function handler(req: any, res: any) {
           item.icon + ' ' + item.title,
           item.description,
           '',
-          '📅 Получено: ' + new Date(unlockDates[item.id]).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }),
+          '📅 Получено: ' + new Date(unlockDates[item.id]).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', timeZone }),
           '',
           'Так держать! Продолжай в том же духе 🚕'
         ].join('\n'));
